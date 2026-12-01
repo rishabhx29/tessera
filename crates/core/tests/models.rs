@@ -692,10 +692,141 @@ fn the_pinned_manifest_names_the_models_v0_1_actually_runs() {
     }
     let status = models.status().unwrap();
     assert_eq!(status.len(), EXPECTED_SETS.len());
+    for set in status.iter().filter(|set| set.runtime) {
+        assert!(
+            !set.is_complete(),
+            "an empty models dir cannot have {} installed",
+            set.name
+        );
+        assert!(
+            !set.missing.iter().any(|file| file.contains("fp32")),
+            "{} asks the first run for a file the engine does not run: {:?}",
+            set.name,
+            set.missing
+        );
+    }
+    let optional = status.iter().filter(|set| !set.runtime).count();
+    assert_eq!(optional, 1, "only captioning is development-only");
+}
+
+/// The first run asks for three sets, and the image set asks for four files:
+/// the int8 towers and their two sidecar configs. This is the number the
+/// published download size is made of, so it is checked against the manifest
+/// rather than trusted to a comment.
+#[test]
+fn a_first_run_status_asks_only_for_runtime_files() {
+    let dir = tempfile::tempdir().unwrap();
+    let models = Models::open(dir.path()).unwrap();
+    let status = models.status().unwrap();
+    let required: Vec<&str> = status
+        .iter()
+        .filter(|set| set.runtime)
+        .flat_map(|set| set.missing.iter().map(String::as_str))
+        .collect();
+
+    assert_eq!(required.len(), 8);
+    assert!(required.contains(&"siglip-vision.int8.onnx"));
+    assert!(required.contains(&"siglip-text.int8.onnx"));
+    assert!(required.contains(&"minilm.int8.onnx"));
+    assert!(required.contains(&"ppocrv6-rec-small.onnx"));
     assert!(
-        status.iter().all(|set| !set.is_complete()),
-        "an empty models dir cannot have anything installed"
+        !required.contains(&"encoder.onnx"),
+        "the caption set is not part of a first run"
     );
+}
+
+/// Marking a file optional is a shipping decision, not a model change: the
+/// index built against the pinned set must stay valid, or every user pays a
+/// re-embed the day the installer got smaller.
+#[test]
+fn an_optional_file_does_not_invalidate_the_vectors_built_with_it() {
+    let set = Manifest::pinned().unwrap().set("siglip").unwrap().clone();
+    let before = set_version(&set);
+    let mut flagged = set;
+    for file in &mut flagged.files {
+        if file.name.contains("fp32") {
+            file.runtime = false;
+        }
+    }
+    assert_eq!(before, set_version(&flagged));
+}
+
+/// An optional file is not downloaded by a normal install, and a normal install
+/// still reports the set as complete. Asking for the set by name fetches it in
+/// full, without changing the set version either way.
+#[test]
+fn a_normal_install_skips_optional_files_until_they_are_asked_for() {
+    let runtime_body = b"the int8 model".to_vec();
+    let optional_body = b"the fp32 comparison model".to_vec();
+    // The test server serves one body per path, so one server per file.
+    let runtime_server = TestServer::serving(runtime_body.clone(), None);
+    let optional_server = TestServer::serving(optional_body.clone(), None);
+    let dir = tempfile::tempdir().unwrap();
+    let manifest = Manifest::parse(&format!(
+        r#"{{"sets":[{{"name":"pair","arm":"image","files":[
+             {{"name":"runtime.onnx","url":"{}","sha256":"{}","bytes":{}}},
+             {{"name":"optional.onnx","runtime":false,"url":"{}","sha256":"{}","bytes":{}}}]}}]}}"#,
+        runtime_server.url("/r"),
+        sha256_of(&runtime_body),
+        runtime_body.len(),
+        optional_server.url("/o"),
+        sha256_of(&optional_body),
+        optional_body.len()
+    ))
+    .unwrap();
+    let version = set_version(manifest.set("pair").unwrap());
+    let models = models_in(dir.path(), manifest);
+
+    let report = models.ensure(&["pair"]).unwrap();
+    assert_eq!(report.downloaded, vec!["runtime.onnx"]);
+    assert_eq!(
+        optional_server.request_count(),
+        0,
+        "the optional file was fetched"
+    );
+    let status = models.status().unwrap();
+    assert!(status[0].is_complete());
+    assert_eq!(status[0].installed, vec!["runtime.onnx"]);
+    assert!(!models
+        .path_of(&models.manifest().set("pair").unwrap().files[1])
+        .exists());
+
+    // Both files are present here, but the version is the same one the index
+    // recorded before the optional file existed.
+    let full = models.ensure_full(&["pair"]).unwrap();
+    assert_eq!(full.downloaded, vec!["optional.onnx"]);
+    assert_eq!(set_version(models.manifest().set("pair").unwrap()), version);
+    assert!(optional_server.request_count() >= 1);
+}
+
+/// A caller that names an optional file it does not have gets the install
+/// command, not a file-not-found from the ONNX runtime.
+#[test]
+fn naming_a_missing_optional_file_is_a_loud_missing_install() {
+    let body = b"runtime".to_vec();
+    let server = TestServer::serving(body.clone(), None);
+    let dir = tempfile::tempdir().unwrap();
+    let manifest = Manifest::parse(&format!(
+        r#"{{"sets":[{{"name":"pair","arm":"image","files":[
+             {{"name":"runtime.onnx","url":"{}","sha256":"{}","bytes":{}}},
+             {{"name":"optional.onnx","runtime":false,"url":"{}","sha256":"{}","bytes":{}}}]}}]}}"#,
+        server.url("/r"),
+        sha256_of(&body),
+        body.len(),
+        server.url("/o"),
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        4
+    ))
+    .unwrap();
+    let models = models_in(dir.path(), manifest);
+    models.ensure(&["pair"]).unwrap();
+
+    // The runtime file alone is enough to hand out its own path.
+    assert!(models.verified_path("pair", "runtime.onnx").is_ok());
+    let err = models.verified_path("pair", "optional.onnx").unwrap_err();
+    let message = format!("{err:#}");
+    assert!(message.contains("optional.onnx"), "{message}");
+    assert!(message.contains("models install --set pair"), "{message}");
 }
 
 // ------------------------------------------------------------- pin provenance

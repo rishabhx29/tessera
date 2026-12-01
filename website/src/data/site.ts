@@ -17,7 +17,7 @@ export const NAV_LINKS = [
 export const FAQ = [
   {
     q: 'How do I install it?',
-    a: 'Download the Windows installer and run it. It installs for the current user, so Windows does not ask for an administrator. On first launch it downloads its models once, about 1.6 GB, and verifies every file against a hash pinned in the binary. Then choose a folder and press Ctrl+Alt+T. Windows 10 and 11 on x64.',
+    a: 'Download the Windows installer and run it. It installs for the current user, so Windows does not ask for an administrator. On first launch it downloads its models once, about 260 MB, and verifies every file against a hash pinned in the binary. Then choose a folder and press Ctrl+Alt+T. Windows 10 and 11 on x64.',
   },
   {
     q: 'Windows shows a warning. Is that expected?',

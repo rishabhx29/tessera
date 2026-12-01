@@ -38,7 +38,7 @@ Search *a dog in a blanket* and the photo comes back, with the reason it matched
 
 1. Run `Tessera_x64-setup.exe`. It installs for the current user, so Windows does not ask for an administrator.
 2. The installer is not code-signed yet. If SmartScreen asks, choose **More info**, then **Run anyway**.
-3. On first launch Tessera downloads its on-device models once, about 1.6 GB, and checks each file against a SHA-256 pin compiled into the binary.
+3. On first launch Tessera downloads its on-device models once, about 260 MB, and checks each file against a SHA-256 pin compiled into the binary.
 4. Add a folder. Tessera reads it in the background and indexes the newest files first.
 5. Press **Ctrl+Alt+T** from anywhere to search.
 
@@ -47,7 +47,7 @@ Nothing else to install. There is no account, no key and no separate model packa
 > [!NOTE]
 > The first-run model download is the only time Tessera uses the network. Search never makes a network call.
 
-**Requirements:** Windows 10 or 11 on x64. WebView2 ships with Windows 11 and current Windows 10; if it is missing, Tessera offers the Microsoft download. About 1.7 GB of disk for the models, plus about 14 MB of index per 1,000 files.
+**Requirements:** Windows 10 or 11 on x64. WebView2 ships with Windows 11 and current Windows 10; if it is missing, Tessera offers the Microsoft download. About 300 MB of disk for the models, plus about 14 MB of index per 1,000 files.
 
 **Uninstall:** Settings > Apps > Installed apps > Tessera. Your models, index and settings live in `%LOCALAPPDATA%\TesseraData`; remove that folder to reclaim the space.
 

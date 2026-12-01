@@ -668,6 +668,10 @@ impl AppService {
             .and_then(|models| models.status())
             .map(|sets| {
                 sets.into_iter()
+                    // Optional sets are development material: they are never
+                    // part of what the app needs, so they are never a pending
+                    // download the first-run screen waits on.
+                    .filter(|set| set.runtime)
                     .map(|set| {
                         let complete = set.is_complete();
                         ModelSetRow {

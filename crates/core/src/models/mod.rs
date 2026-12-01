@@ -73,9 +73,13 @@ impl InstallReport {
 pub struct SetStatus {
     pub name: String,
     pub arm: Option<Arm>,
-    /// Files present and matching their pin.
+    /// Whether a new install needs this set. An optional set reports no
+    /// required files, so it never blocks a first run.
+    pub runtime: bool,
+    /// Runtime files present and matching their pin.
     pub installed: Vec<String>,
-    /// Files missing, or present but not matching.
+    /// Runtime files missing, or present but not matching. Optional files are
+    /// not counted: the app does not run them, so their absence is not a fault.
     pub missing: Vec<String>,
     pub version: String,
 }
@@ -124,9 +128,22 @@ impl Models {
     /// Make sure the named sets are installed and verified.
     ///
     /// Asks for the sets a consumer needs and nothing else, which is how a
-    /// native OCR engine stays download-free. An unknown name is an error: a
-    /// typo must not silently install nothing and look like success.
+    /// native OCR engine stays download-free. Only runtime files are fetched:
+    /// an optional file or set stays on disk only if someone asked for it by
+    /// name. An unknown name is an error: a typo must not silently install
+    /// nothing and look like success.
     pub fn ensure(&self, sets: &[&str]) -> Result<InstallReport> {
+        self.install(sets, false)
+    }
+
+    /// Make sure every file of the named sets is installed, optional ones
+    /// included. This is what `models install --set NAME` means: naming a set
+    /// is an explicit request for all of it.
+    pub fn ensure_full(&self, sets: &[&str]) -> Result<InstallReport> {
+        self.install(sets, true)
+    }
+
+    fn install(&self, sets: &[&str], include_optional: bool) -> Result<InstallReport> {
         let chosen = self.manifest.select(sets)?;
         std::fs::create_dir_all(&self.dir)
             .with_context(|| format!("creating the models dir {}", self.dir.display()))?;
@@ -136,7 +153,12 @@ impl Models {
 
         let mut report = InstallReport::default();
         for set in chosen {
-            for file in &set.files {
+            let files: Vec<&ModelFile> = if include_optional {
+                set.files.iter().collect()
+            } else {
+                set.runtime_files().collect()
+            };
+            for file in files {
                 self.ensure_file(file, &mut report)?;
             }
         }
@@ -151,7 +173,7 @@ impl Models {
             .map(|set| {
                 let mut installed = Vec::new();
                 let mut missing = Vec::new();
-                for file in &set.files {
+                for file in set.runtime_files() {
                     if self.is_verified(file) {
                         installed.push(file.name.clone());
                     } else {
@@ -161,6 +183,7 @@ impl Models {
                 Ok(SetStatus {
                     name: set.name.clone(),
                     arm: set.arm,
+                    runtime: set.runtime,
                     installed,
                     missing,
                     version: set_version(set),
@@ -223,21 +246,22 @@ impl Models {
         Err(last).with_context(|| format!("installing {}", file.name))
     }
 
-    /// The path of one file in a named set, **only if the whole set is installed
-    /// and verified**.
+    /// The path of one file in a named set, **only if the set's runtime files
+    /// are installed and verified**.
     ///
     /// This is what an engine asks for before it loads anything. Two rules, and
     /// both come from a model run on half a set producing output that looks like
     /// text but is noise:
     ///
-    /// - every file in the set must match its pin, not just the one being loaded;
+    /// - every runtime file in the set must match its pin, not just the one
+    ///   being loaded; optional files must too when the caller names one;
     /// - the answer names the command that fixes it, because "file not found" for
     ///   a file that was never downloaded is a dead end.
     ///
-    /// Each call re-reads the whole set from disk. A constructor that needs
-    /// several files of one set should ask [`Self::verified_paths`] instead:
-    /// with the current pins, verifying the image set is about a gigabyte of
-    /// SHA-256, and one `SiglipEmbedder::new` used to pay it three times.
+    /// Each call re-reads the set from disk. A constructor that needs several
+    /// files of one set should ask [`Self::verified_paths`] instead: with the
+    /// current pins, verifying the image set is about 213 MB of SHA-256, and one
+    /// `SiglipEmbedder::new` used to pay it three times.
     pub fn verified_path(&self, set: &str, file: &str) -> Result<PathBuf> {
         let mut paths = self.verified_paths(set, &[file])?;
         Ok(paths
@@ -248,8 +272,9 @@ impl Models {
     /// The paths of several files from one set, with the set verified **once**.
     ///
     /// The policy is exactly [`Self::verified_path`]'s, applied to one read of
-    /// the set: name resolution first, then a single pass over every file in
-    /// the set, then the paths in the order they were asked for.
+    /// the set: name resolution first, then a single pass over the runtime
+    /// files (and any optional file the caller named), then the paths in the
+    /// order they were asked for.
     pub fn verified_paths(&self, set: &str, files: &[&str]) -> Result<Vec<PathBuf>> {
         let set_record = self
             .manifest
@@ -265,9 +290,14 @@ impl Models {
                     .with_context(|| format!("model set {set:?} has no file named {file:?}"))
             })
             .collect::<Result<_>>()?;
+        let set_runtime = set_record.runtime;
         let missing: Vec<&str> = set_record
             .files
             .iter()
+            .filter(|candidate| {
+                (set_runtime && candidate.runtime)
+                    || wanted.iter().any(|chosen| chosen.name == candidate.name)
+            })
             .filter(|candidate| !self.is_verified(candidate))
             .map(|candidate| candidate.name.as_str())
             .collect();
@@ -281,13 +311,13 @@ impl Models {
         Ok(wanted.into_iter().map(|file| self.path_of(file)).collect())
     }
 
-    /// Whether every file of a named set is installed and verified. Cheaper than
-    /// constructing the engine to find out, and the question a menu or a setup
-    /// screen actually asks.
+    /// Whether every runtime file of a named set is installed and verified.
+    /// Cheaper than constructing the engine to find out, and the question a
+    /// menu or a setup screen actually asks.
     pub fn is_set_ready(&self, set: &str) -> bool {
         self.manifest
             .set(set)
-            .is_some_and(|set| set.files.iter().all(|file| self.is_verified(file)))
+            .is_some_and(|set| set.runtime_files().all(|file| self.is_verified(file)))
     }
 
     /// The arms whose vectors are not the ones their pinned model would produce,

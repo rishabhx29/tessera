@@ -3,7 +3,7 @@ import { ArrowUpRight, Download, Star } from 'lucide-react';
 import { DOWNLOAD, RELEASES, REPO } from '../data/site';
 
 const FACTS = [
-  ['Models', 'About 1.6 GB, once'],
+  ['Models', 'About 260 MB, once'],
   ['Installer', 'About 15 MB'],
   ['Account', 'None'],
   ['License', 'MIT'],

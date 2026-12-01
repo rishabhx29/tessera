@@ -55,7 +55,7 @@ jobs:
             may ask you to confirm: choose **More info**, then **Run anyway**.
 
             **First launch:** Tessera downloads its on-device models once, about
-            1.6 GB, and verifies every file against a checksum pinned in the
+            260 MB, and verifies every file against a checksum pinned in the
             binary. This is the only network access the app makes. After that
             it stays offline, including at search time.
 

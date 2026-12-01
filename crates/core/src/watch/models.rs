@@ -4,9 +4,9 @@
 //! not on the batch: models load when there is work and are dropped when the
 //! queue drains. Two costs are deliberately separated:
 //!
-//! - **Verification** is the expensive, repeatable half — the pinned sets are
-//!   about a gigabyte of SHA-256. It happens once per watch process, and the
-//!   verified paths are reused.
+//! - **Verification** is the expensive, repeatable half — the pinned runtime
+//!   sets are about 260 MB of SHA-256. It happens once per watch process, and
+//!   the verified paths are reused.
 //! - **Session construction** is the half that has to end with the drain. A
 //!   session that is never dropped is the ~250 MB a machine at idle must not
 //!   hold, so it is rebuilt from the already-verified paths on the next drain.

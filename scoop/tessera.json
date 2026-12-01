@@ -5,7 +5,7 @@
     "homepage": "https://github.com/rishabhx29/tessera",
     "license": "MIT",
     "notes": [
-        "The first launch downloads the search models once (about 1.6 GB), checksum-pinned; after that Tessera never touches the network.",
+        "The first launch downloads the search models once (about 260 MB), checksum-pinned; after that Tessera never touches the network.",
         "Scoop installs the app but not the autostart entry — enable 'Start Tessera when I sign in' in Settings."
     ],
     "url": "https://github.com/rishabhx29/tessera/releases/latest/download/Tessera_x64-setup.exe",

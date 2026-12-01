@@ -8,6 +8,15 @@ releases begin.
 
 ## [Unreleased]
 
+### Changed
+
+- The first-run download carries only what the app runs: the int8 image and
+  text towers, their tokenizers, and the OCR fallback, about 260 MB instead of
+  1.6 GB. The SigLIP fp32 comparison towers and the captioning model stay
+  pinned as optional sets; `tessera models install --set siglip` or `--set
+  caption` still fetches them. The flag never enters a set version, so indexes
+  built against the old manifest keep their vectors and need no re-embed.
+
 ## [0.1.0] - 2026-11-23
 
 ### Added

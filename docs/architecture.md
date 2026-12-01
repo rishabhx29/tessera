@@ -388,6 +388,12 @@ a checksum that can be edited at runtime is not a pin. The file is derived from
 `spike/model-lock.json` (the spike's measured record) and keeps only the models
 v0.1 runs.
 
+Two groups of pins sit outside the first run: the SigLIP fp32 towers and the
+captioning model, marked optional in the manifest. A normal install never
+fetches them; `tessera models install --set siglip` or `--set caption` does.
+The flag is not part of a set version, so marking a file optional never
+invalidates vectors an index already holds.
+
 ```
 <data dir>/models/
 ├── siglip-vision.int8.onnx      image arm   (arm: image)

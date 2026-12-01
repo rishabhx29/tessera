@@ -10,6 +10,14 @@
     "spike also measured MobileCLIP2-S0 and CLIP ViT-B/32, both rejected, and",
     "they stay in the spike file as evidence rather than becoming pins here.",
     "",
+    "Two kinds of pin live here. `runtime` files are what the app runs, so a",
+    "first-run install fetches them: the int8 image and text towers, their",
+    "tokenizers, and the OCR fallback. Optional files carry \"runtime\": false,",
+    "and an optional set carries it at set level. They stay pinned so a",
+    "developer can install them by name, and they enter no new install. The",
+    "flag never changes a set version: vectors recorded against these pins",
+    "stay valid when a file becomes optional.",
+    "",
     "Every checksum is read from the host, never computed from a file we",
     "happened to download. A pin taken from the local artefact certifies the",
     "local artefact, corruption included: the caption decoder below was pinned",
@@ -44,12 +52,14 @@
         },
         {
           "name": "siglip-vision.fp32.onnx",
+          "runtime": false,
           "url": "https://huggingface.co/Xenova/siglip-base-patch16-224/resolve/4649052661e53c7000355844105f8a1792088239/onnx/vision_model.onnx",
           "sha256": "f89d41bac7f4d4b87e010a467d93f98689d708916ed22f5a07f96fdfa26f475f",
           "bytes": 371819850
         },
         {
           "name": "siglip-text.fp32.onnx",
+          "runtime": false,
           "url": "https://huggingface.co/Xenova/siglip-base-patch16-224/resolve/4649052661e53c7000355844105f8a1792088239/onnx/text_model.onnx",
           "sha256": "3aa7fdbd20eaa8740cce17bf82913de641fcb632a768fed59f661cdcd0c32553",
           "bytes": 441332132
@@ -89,6 +99,7 @@
     {
       "name": "caption",
       "arm": null,
+      "runtime": false,
       "files": [
         {
           "name": "encoder.onnx",

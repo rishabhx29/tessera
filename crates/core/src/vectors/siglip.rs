@@ -155,7 +155,7 @@ impl SiglipEmbedder {
 
     /// The three verified paths of the pinned int8 set.
     ///
-    /// Verification is the expensive half — about a gigabyte of SHA-256 — so a
+    /// Verification is the expensive half — about 213 MB of SHA-256 — so a
     /// caller that builds an embedder per batch (the watcher) does it once here
     /// and hands the paths to [`SiglipEmbedder::from_paths`].
     pub fn verify_paths(models: &Models) -> Result<(PathBuf, PathBuf, PathBuf)> {
@@ -168,7 +168,7 @@ impl SiglipEmbedder {
     ) -> Result<(PathBuf, PathBuf, PathBuf)> {
         let (vision_file, text_file) = precision.files();
         // One verification pass for all three files: each `verified_path`
-        // call re-hashes the whole set, and the set is a gigabyte.
+        // call re-hashes every runtime file in the set.
         let paths = models.verified_paths(
             MODEL_SET,
             &[vision_file, text_file, "siglip-tokenizer.json"],
@@ -184,7 +184,7 @@ impl SiglipEmbedder {
     ///
     /// The watcher verifies the pinned set once per process and rebuilds
     /// sessions per drain from these paths: a constructor that re-hashes
-    /// 1 GB of weights per batch would cost more than the batch, and a session
+    /// 213 MB of weights per batch would cost more than the batch, and a session
     /// that is never dropped is the ~250 MB a machine at idle must not hold.
     pub fn from_paths(
         vision_path: &Path,
@@ -229,9 +229,8 @@ impl SiglipEmbedder {
     /// asked before a long run so "every screenshot came back with no results"
     /// is explained up front.
     ///
-    /// One set verification, not three: each per-file check hashes every file
-    /// in the set, and the siglip set — both precisions included — is about a
-    /// gigabyte.
+    /// One set verification, not three: each per-file check hashes every runtime
+    /// file in the set, and the int8 set is about 213 MB.
     pub fn is_installed(models: &Models) -> bool {
         models.is_set_ready(MODEL_SET)
     }

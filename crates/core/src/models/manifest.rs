@@ -39,7 +39,17 @@ struct RawSet {
     name: String,
     #[serde(default)]
     arm: Option<String>,
+    /// Whether the app runs this set. An optional set stays pinned and is
+    /// installable by name, but a new install does not fetch it.
+    #[serde(default = "runtime_by_default")]
+    runtime: bool,
     files: Vec<ModelFile>,
+}
+
+/// The default for every runtime flag: a file is only left out of an install
+/// when the manifest says so in as many words.
+fn runtime_by_default() -> bool {
+    true
 }
 
 /// One file the engine may run: where it comes from, and what it must be.
@@ -62,6 +72,11 @@ pub struct ModelFile {
     /// The pinned size, checked while streaming so a truncated transfer is
     /// reported as such instead of as a checksum failure.
     pub bytes: u64,
+    /// Whether the engine runs this file, and so whether a first-run install
+    /// downloads it. An optional file stays pinned — a developer can install it
+    /// by name — but the app never needs it, so it ships in no download.
+    #[serde(default = "runtime_by_default")]
+    pub runtime: bool,
 }
 
 impl ModelFile {
@@ -82,7 +97,22 @@ pub struct ModelSet {
     /// they produce text, not embeddings, so changing them never invalidates a
     /// vector space.
     pub arm: Option<Arm>,
+    /// Whether the app runs this set at all. A set marked optional is kept for
+    /// development and is installed only when asked for by name.
+    pub runtime: bool,
     pub files: Vec<ModelFile>,
+}
+
+impl ModelSet {
+    /// The files a first-run install downloads and the engine requires before
+    /// it will load the set: every file unless the manifest marks one optional,
+    /// and none at all for an optional set.
+    pub fn runtime_files(&self) -> impl Iterator<Item = &ModelFile> {
+        let runtime = self.runtime;
+        self.files
+            .iter()
+            .filter(move |file| runtime && file.runtime)
+    }
 }
 
 /// The manifest, parsed and validated.
@@ -114,6 +144,7 @@ impl Manifest {
                             .with_context(|| format!("set {} names an unknown arm", set.name))?,
                     ),
                 },
+                runtime: set.runtime,
                 files: set.files,
             });
         }
@@ -139,6 +170,13 @@ impl Manifest {
             }
             if set.files.is_empty() {
                 bail!("model set {} has no files", set.name);
+            }
+            if set.runtime && !set.files.iter().any(|file| file.runtime) {
+                bail!(
+                    "model set {} is runtime but every one of its files is optional, so a \
+                     first-run install would fetch nothing",
+                    set.name
+                );
             }
             let mut files = BTreeMap::new();
             for file in &set.files {
@@ -220,6 +258,10 @@ fn is_secure_source(url: &str) -> bool {
 /// Derived from the checksums rather than stored beside them, so it cannot say
 /// "unchanged" when a pin moved, and it changes if *any* file in the set
 /// changes — which is the only thing that should invalidate a vector space.
+///
+/// Every pinned file counts, optional ones included. The runtime flags say what
+/// a new install fetches; they do not say what the vectors were built from, and
+/// moving a flag must never mark an existing index for re-embedding.
 pub fn set_version(set: &ModelSet) -> String {
     let mut hasher = sha2::Sha256::new();
     use sha2::Digest;
@@ -414,5 +456,62 @@ mod tests {
         assert!(manifest.select(&["nope"]).is_err());
         assert!(manifest.select(&["ppocr"]).is_ok());
         assert!(manifest.select(&[]).unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_first_run_download_carries_only_what_the_engine_runs() {
+        let manifest = Manifest::pinned().unwrap();
+        let siglip = manifest.set("siglip").unwrap();
+        let runtime: Vec<&str> = siglip
+            .runtime_files()
+            .map(|file| file.name.as_str())
+            .collect();
+        assert_eq!(
+            runtime,
+            vec![
+                "siglip-vision.int8.onnx",
+                "siglip-text.int8.onnx",
+                "siglip-tokenizer.json",
+                "siglip-preprocessor.json",
+            ],
+            "the fp32 comparison models must not be part of a first-run install"
+        );
+
+        let caption = manifest.set("caption").unwrap();
+        assert!(!caption.runtime, "captioning is a development-only set");
+        assert_eq!(caption.runtime_files().count(), 0);
+
+        // The whole runtime download, summed from its pins. If a source file
+        // changes size, this number moves and the published figure must too.
+        let bytes: u64 = manifest
+            .sets()
+            .iter()
+            .flat_map(ModelSet::runtime_files)
+            .map(|file| file.bytes)
+            .sum();
+        assert_eq!(bytes, 260_121_493, "the runtime download changed size");
+        assert!(bytes < 300_000_000);
+    }
+
+    #[test]
+    fn runtime_flags_do_not_move_a_set_version() {
+        let plain = r#"{"sets":[{"name":"a","arm":"image","files":[
+            {"name":"x","url":"https://e/x","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bytes":1},
+            {"name":"y","url":"https://e/y","sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","bytes":2}]}]}"#;
+        let flagged = r#"{"sets":[{"name":"a","arm":"image","files":[
+            {"name":"x","url":"https://e/x","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bytes":1},
+            {"name":"y","runtime":false,"url":"https://e/y","sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","bytes":2}]}]}"#;
+        let version = |json: &str| {
+            let manifest = Manifest::parse(json).unwrap();
+            set_version(manifest.set("a").unwrap())
+        };
+        assert_eq!(version(plain), version(flagged));
+    }
+
+    #[test]
+    fn a_runtime_set_with_nothing_to_fetch_refuses_to_load() {
+        let case = r#"{"sets":[{"name":"a","files":[
+            {"name":"x","runtime":false,"url":"https://e/x","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bytes":1}]}]}"#;
+        assert!(Manifest::parse(case).is_err());
     }
 }

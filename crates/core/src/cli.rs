@@ -142,10 +142,11 @@ enum Command {
 
 #[derive(Subcommand, Debug)]
 enum ModelsAction {
-    /// Fetch every pinned model. Downloads happen once; a second run verifies
-    /// what is already there and touches no network.
+    /// Fetch the models the app runs. Downloads happen once; a second run
+    /// verifies what is already there and touches no network. Naming a set
+    /// fetches that set in full, optional files included.
     Install {
-        /// Only these model sets, by name. Defaults to all of them.
+        /// Only these model sets, by name. Defaults to every runtime set.
         #[arg(long)]
         set: Vec<String>,
     },
@@ -271,16 +272,16 @@ pub fn pipelines(ocr: &OcrChoice, models: &Models) -> Result<Vec<Box<dyn Pipelin
     ])
 }
 
-/// Whether every file of a set is at least present on disk.
+/// Whether every runtime file of a set is at least present on disk.
 ///
 /// Used only on the failure path of an embedder constructor, to choose between
-/// silence and a warning. Presence, not verification: re-hashing a gigabyte to
+/// silence and a warning. Presence, not verification: re-hashing 213 MB to
 /// phrase a warning is how the warning becomes worse than the problem.
 fn set_present(models: &Models, set: &str) -> bool {
-    models
-        .manifest()
-        .set(set)
-        .is_some_and(|set| set.files.iter().all(|file| models.path_of(file).exists()))
+    models.manifest().set(set).is_some_and(|set| {
+        set.runtime_files()
+            .all(|file| models.path_of(file).exists())
+    })
 }
 
 /// The image arm, or `None` when its models are not installed.
@@ -293,7 +294,7 @@ fn set_present(models: &Models, set: &str) -> bool {
 ///
 /// Built first, asked about afterwards: constructing the embedder verifies the
 /// set, so asking `is_installed` up front would hash the same files twice on
-/// every load — and the siglip set is about a gigabyte. A set that is not
+/// every load — 213 MB each time. A set that is not
 /// installed is silence; a set whose files are all there but which will not
 /// load or does not match its pins is worth saying out loud.
 pub fn image_embedder(models: &Models) -> Option<std::sync::Arc<SiglipEmbedder>> {
@@ -715,12 +716,12 @@ pub fn run() -> Result<()> {
             let models = Models::open(&dir)?;
             match action {
                 ModelsAction::Install { set } => {
-                    let sets: Vec<&str> = if set.is_empty() {
-                        models.set_names()
+                    let report = if set.is_empty() {
+                        models.ensure(&models.set_names())?
                     } else {
-                        set.iter().map(String::as_str).collect()
+                        let wanted: Vec<&str> = set.iter().map(String::as_str).collect();
+                        models.ensure_full(&wanted)?
                     };
-                    let report = models.ensure(&sets)?;
                     for line in report.lines() {
                         println!("{line}");
                     }
@@ -745,6 +746,13 @@ pub fn run() -> Result<()> {
                             None => String::new(),
                         };
                         println!("\n{}{arm}", set.name);
+                        if !set.runtime {
+                            println!(
+                                "  optional: the app does not run this set. install with: \
+                                 tessera models install --set {}",
+                                set.name
+                            );
+                        }
                         for file in &set.installed {
                             println!("  ok      {file}");
                         }

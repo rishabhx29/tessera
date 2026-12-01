@@ -80,10 +80,10 @@ call("boot").catch(() => {});
 
 // ---- models ---------------------------------------------------------------
 
-// The installer carries the runtime, not the models: about 1.6 GB is too much
-// for a setup file. Fetch and verify them here, on the first launch, so nobody
-// has to find the settings page before the app works. This is the only network
-// access the app ever makes, and it happens exactly once.
+// The installer carries the runtime, not the models: the 260 MB of weights are
+// fetched and verified here, on the first launch, so nobody has to find the
+// settings page before the app works. This is the only network access the app
+// ever makes, and it happens exactly once.
 async function ensureModels() {
   let status;
   try {
@@ -107,7 +107,7 @@ async function ensureModels() {
   };
 
   say(
-    "setting up. downloading the on-device models, about 1.6 GB once. it is the only network access tessera makes.",
+    "setting up. downloading the on-device models, about 260 MB once. it is the only network access tessera makes.",
   );
   addButton.disabled = true;
   field.disabled = true;
