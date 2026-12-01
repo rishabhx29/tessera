@@ -1,6 +1,6 @@
 {
     "##": "Generated for Tessera's GitHub releases. The versionless asset names in the release are the stable link: /releases/latest/download/Tessera_x64-setup.exe always answers with the newest build, and its .sha256 file is the hash.",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "One search bar for everything your PC can't search — images, screenshots, PDFs, and documents — offline, free, and open source.",
     "homepage": "https://github.com/rishabhx29/tessera",
     "license": "MIT",

@@ -8,6 +8,8 @@ releases begin.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
 ### Changed
 
 - The first-run download carries only what the app runs: the int8 image and

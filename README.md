@@ -115,7 +115,7 @@ Caveats, all from the log: one machine, one run per configuration, a warm OS fil
 
 ## Status and limits
 
-Tessera is at **v0.1.0**, the first public release, and still early.
+Tessera is at **v0.1.1** and still early.
 
 | Track | State |
 |---|---|
