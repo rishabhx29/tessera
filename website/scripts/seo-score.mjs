@@ -23,8 +23,6 @@ if (!baseUrl && !distDir) {
   process.exit(2);
 }
 
-const files = ['/', '/robots.txt', '/sitemap.xml', '/llms.txt', '/pricing.md'];
-
 async function load(file) {
   if (distDir) {
     const rel = file === '/' ? 'index.html' : file.replace(/^\//, '');
