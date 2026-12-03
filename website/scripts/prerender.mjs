@@ -12,10 +12,17 @@ if (!template.includes(marker)) {
   throw new Error(`Prerender: ${marker} not found in ${templatePath}`);
 }
 
-const { render } = await import(pathToFileURL(ssrEntry).href);
+const { render, structuredData } = await import(pathToFileURL(ssrEntry).href);
 const markup = render();
 
 let page = template.replace(marker, `<div id="root">${markup}</div>`);
+
+// Structured data ships with the prerendered HTML, so crawlers that do not run
+// JavaScript still get the site, app and FAQ facts.
+page = page.replace(
+  '</head>',
+  `    <script type="application/ld+json">${structuredData()}</script>\n  </head>`
+);
 
 // The headline and lede swap fonts late, and Lighthouse counts the swap as the
 // largest paint. Start the three files the first screen actually uses while
