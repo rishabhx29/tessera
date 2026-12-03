@@ -1,11 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import { ArrowDown, Download } from 'lucide-react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HeroStage } from './HeroStage';
 import { HeroTiles } from './HeroTiles';
 import { DOWNLOAD, FORMAT_RAIL } from '../data/site';
-import { prefersReducedMotion } from '../lib/motion';
+import { prefersReducedMotion, whenIdle } from '../lib/motion';
 
 export const Hero: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -13,23 +11,40 @@ export const Hero: React.FC = () => {
   useEffect(() => {
     if (prefersReducedMotion()) return;
 
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      // The intro is CSS so it starts at first paint; this only adds the
-      // parallax once the page is hydrated.
-      gsap.to('.hero-window', {
-        y: -44,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
-    }, sectionRef);
+    let disposed = false;
+    let ctx: { revert: () => void } | undefined;
 
-    return () => ctx.revert();
+    // Parallax is not needed for the first paint, so GSAP stays out of the
+    // initial bundle and loads once the browser is idle.
+    const cancelIdle = whenIdle(() => void (async () => {
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import('gsap'),
+        import('gsap/ScrollTrigger'),
+      ]);
+      if (disposed) return;
+
+      gsap.registerPlugin(ScrollTrigger);
+      ctx = gsap.context(() => {
+        // The intro is CSS so it starts at first paint; this only adds the
+        // parallax once the page is hydrated.
+        gsap.to('.hero-window', {
+          y: -44,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }, sectionRef);
+    })());
+
+    return () => {
+      disposed = true;
+      cancelIdle();
+      ctx?.revert();
+    };
   }, []);
 
   return (
@@ -62,13 +77,10 @@ export const Hero: React.FC = () => {
             </span>
           </h1>
 
-          <p
-            className="hero-fade mt-7 max-w-[36rem] text-[1.0625rem] leading-[1.7] text-ink-soft sm:text-[1.1875rem]"
-            style={{ animationDelay: '0.57s' }}
-          >
-            Describe the picture — the Bali trip from last year, the dog in a blanket — and
-            Tessera finds it while your chat stays open. It reads the text inside screenshots,
-            PDFs and Word too. Local, offline, and fast on the machine you already own.
+          <p className="hero-fade mt-7 max-w-[36rem] text-[1.0625rem] leading-[1.7] text-ink-soft sm:text-[1.1875rem]">
+            Tessera is a free, offline search app for Windows. Describe the picture — the Bali
+            trip from last year, the dog in a blanket — and it finds it while your chat stays
+            open. It also reads the text inside screenshots, PDFs and Word. No account, no cloud.
           </p>
 
           <div
