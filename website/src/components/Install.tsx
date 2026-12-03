@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowUpRight, Download, Star } from 'lucide-react';
-import { DOWNLOAD, RELEASES, REPO } from '../data/site';
+import { DOWNLOAD, RELEASES, REPO, SOFTWARE_VERSION } from '../data/site';
 
 const FACTS = [
   ['Models', 'About 260 MB, once'],
@@ -30,7 +30,7 @@ export const Install: React.FC = () => (
             <span className="italic text-[#E8A87C]">Nothing to configure.</span>
           </h2>
           <p className="mt-6 max-w-[44ch] text-[1.0625rem] leading-[1.7] text-night-muted">
-            Version 0.1.1 is out. Run the installer, let it fetch its models
+            Version {SOFTWARE_VERSION} is out. Run the installer, let it fetch its models
             once, then point it at a folder. No account, no key, no separate
             model package.
           </p>
@@ -68,7 +68,7 @@ export const Install: React.FC = () => (
               </p>
             </div>
             <span className="w-fit rounded-sm border border-[#E8A87C]/50 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.1em] text-[#E8A87C]">
-              v0.1.1
+              v{SOFTWARE_VERSION}
             </span>
           </div>
 

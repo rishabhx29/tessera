@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowUp } from 'lucide-react';
 import { GithubIcon } from './Icons';
 import { Mark } from './Mark';
-import { ISSUES, RELEASES, REPO } from '../data/site';
+import { ISSUES, LAST_UPDATED, LAST_UPDATED_LABEL, RELEASES, REPO } from '../data/site';
 
 const COLUMNS = [
   {
@@ -113,6 +113,9 @@ export const Footer: React.FC = () => (
       <div className="flex flex-col gap-3 border-t border-line py-5 font-mono text-[10px] text-ink-muted sm:flex-row sm:items-center sm:justify-between">
         <span>© 2026 Tessera contributors · MIT</span>
         <span className="flex flex-wrap gap-x-4 gap-y-1">
+          <span>
+            Last updated <time dateTime={LAST_UPDATED}>{LAST_UPDATED_LABEL}</time>
+          </span>
           <span>No cookies</span>
           <span>No telemetry</span>
           <span>No accounts</span>

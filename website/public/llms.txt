@@ -1,0 +1,38 @@
+# Tessera
+
+> Tessera is a free, offline desktop search app for Windows. It finds photos by description and reads the text inside screenshots, PDFs and Word documents on your own machine.
+
+- Website: https://tesseraweb.vercel.app/
+- Source: https://github.com/rishabhx29/tessera
+- Download: https://github.com/rishabhx29/tessera/releases/latest/download/Tessera_x64-setup.exe
+- License: MIT
+- Version: 0.1.1
+- Platform: Windows 10 and Windows 11, x64
+
+## What it does
+
+Tessera puts one search bar over the files a normal search box cannot read. Type a description to find a photo. Type a word to find it inside a screenshot, a PDF or a Word document. The same query covers pictures, words and documents.
+
+All indexing and search run on the local machine. There is no telemetry, no account and no network step at query time. The only network request is the first-run model download, about 260 MB, checked against SHA-256 hashes pinned in the binary.
+
+## Key facts
+
+- Price: free. No subscription and no paid tier.
+- Installer: about 15 MB. Installs for the current user, so no administrator prompt.
+- Summon shortcut: Ctrl+Alt+T from any app.
+- Formats: images and screenshots through OCR, text-layer PDFs, DOCX, TXT, MD, CSV, LOG.
+- Roadmap: video in v0.2, XLSX and PPTX in v0.4.
+- Measured search time: 65 ms p50 and 80 ms p95 at 5,000 files. 457 ms p50 and 523 ms p95 at 50,000 files. The second row is reported as a miss.
+- Not code-signed yet. SmartScreen asks for confirmation on install.
+
+## Docs
+
+- [Product definition](https://github.com/rishabhx29/tessera/blob/main/docs/product-definition.md)
+- [Architecture](https://github.com/rishabhx29/tessera/blob/main/docs/architecture.md)
+- [Performance log](https://github.com/rishabhx29/tessera/blob/main/docs/performance.md)
+- [Security](https://github.com/rishabhx29/tessera/blob/main/SECURITY.md)
+- [Changelog](https://github.com/rishabhx29/tessera/blob/main/CHANGELOG.md)
+
+## Optional
+
+- [Pricing](/pricing.md): machine-readable price and limits.
