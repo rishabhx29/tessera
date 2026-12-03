@@ -1,3 +1,13 @@
+// One place for the published origin: every canonical, sitemap and schema URL
+// reads from here, so a custom domain only changes this line and the Vercel
+// domain setting.
+export const SITE_URL = 'https://tesseraweb.vercel.app';
+export const SITE_NAME = 'Tessera';
+// Shown to readers and machines as the freshness signal. Update on release.
+export const LAST_UPDATED = '2026-12-03';
+export const LAST_UPDATED_LABEL = '3 December 2026';
+export const SOFTWARE_VERSION = '0.1.1';
+
 export const REPO = 'https://github.com/rishabhx29/tessera';
 export const RELEASES = `${REPO}/releases`;
 export const LATEST_RELEASE = `${REPO}/releases/latest`;

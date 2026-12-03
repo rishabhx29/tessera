@@ -1,4 +1,35 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tessera.dev/sitemap.xml
+# AI search and assistant crawlers may read and cite the site.
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: meta-webindexer
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+Sitemap: https://tesseraweb.vercel.app/sitemap.xml
