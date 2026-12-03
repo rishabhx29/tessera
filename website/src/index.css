@@ -273,30 +273,28 @@
   }
 }
 
+/* Transform only: the lede is the LCP element on phones, so it must paint at
+   first paint. Fading it from zero held LCP back by about 1.5 s. */
 @keyframes hero-fade-in {
   from {
-    opacity: 0;
     transform: translateY(18px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
 
 @keyframes hero-window-in {
   from {
-    opacity: 0;
     transform: translateY(64px) scale(0.988);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
 
 .hero-line {
-  animation: hero-line-in 1.15s var(--ease-out) backwards;
+  animation: hero-line-in 0.95s var(--ease-out) backwards;
 }
 
 /* The second headline line is the product promise, so it gets a set rule

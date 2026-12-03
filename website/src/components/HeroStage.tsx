@@ -211,6 +211,7 @@ export const HeroStage: React.FC = () => {
                             alt=""
                             width={240}
                             height={160}
+                            loading="lazy"
                             decoding="async"
                             className="h-full w-full object-cover"
                           />
@@ -363,6 +364,7 @@ export const HeroStage: React.FC = () => {
                         alt=""
                         width={240}
                         height={160}
+                        loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover"
                       />

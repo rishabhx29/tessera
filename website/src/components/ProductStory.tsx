@@ -120,6 +120,7 @@ export const ProductStory: React.FC = () => {
               alt={lens.alt}
               width={1054}
               height={768}
+              loading="lazy"
               decoding="async"
               className="swap-in w-full"
             />
