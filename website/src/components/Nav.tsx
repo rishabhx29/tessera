@@ -3,6 +3,14 @@ import { Download, Menu, Star, X } from 'lucide-react';
 import { Mark } from './Mark';
 import { DOWNLOAD, NAV_LINKS, REPO } from '../data/site';
 
+// Lucide v1 dropped brand icons, so the GitHub mark is inline. It uses
+// currentColor and aria-hidden like the Lucide icons around it.
+const GithubMark: React.FC<{ className?: string }> = ({ className }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+    <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.6-4-1.6a3.2 3.2 0 0 0-1.3-1.8c-1.1-.7.1-.7.1-.7a2.5 2.5 0 0 1 1.8 1.2 2.6 2.6 0 0 0 3.5 1 2.6 2.6 0 0 1 .8-1.6c-2.7-.3-5.5-1.3-5.5-5.9a4.6 4.6 0 0 1 1.2-3.2 4.3 4.3 0 0 1 .1-3.2s1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5a4.3 4.3 0 0 1 .1 3.2 4.6 4.6 0 0 1 1.2 3.2c0 4.6-2.8 5.6-5.5 5.9a2.9 2.9 0 0 1 .8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z" />
+  </svg>
+);
+
 export const Nav: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -86,8 +94,8 @@ export const Nav: React.FC = () => {
               className="hidden h-11 items-center gap-1.5 rounded-md px-2.5 text-ink-soft transition-colors duration-150 hover:text-ink sm:flex"
               aria-label="Star Tessera on GitHub"
             >
+              <GithubMark className="h-[17px] w-[17px]" />
               <Star className="h-[17px] w-[17px]" aria-hidden="true" />
-              <span className="hidden text-[0.9375rem] lg:inline">Star</span>
             </a>
             <a
               href={DOWNLOAD}
@@ -146,9 +154,10 @@ export const Nav: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-ghost flex-1"
+                aria-label="Star Tessera on GitHub"
               >
+                <GithubMark className="h-4 w-4" />
                 <Star className="h-4 w-4" aria-hidden="true" />
-                Star
               </a>
             </div>
           </nav>
