@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="website/public/favicon.svg" width="72" alt="Tessera logo">
+<img src="crates/app/icons/icon.svg" width="96" alt="Tessera app icon">
 
 # Tessera
 
@@ -161,15 +161,13 @@ cargo clippy --all-targets -- -D warnings
 cargo test --all
 ```
 
-## Documentation
+## Read more
 
 - [Website](https://tesseraweb.vercel.app): download, FAQ and the privacy page
 - [Product definition](docs/product-definition.md): the locked spec
 - [Architecture](docs/architecture.md): crates, data model, per-format pipelines
 - [Performance log](docs/performance.md): every measured number, with method
 - [ADRs](docs/adr/): decisions that are expensive to reverse
-- [Shared vocabulary](CONTEXT.md): the terms this project uses
-- [Agent guide](agents.md): commands and phase rules for AI coding agents
 
 Bug reports and testing plans are the most useful help right now. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a PR.
 
