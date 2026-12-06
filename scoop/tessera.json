@@ -1,30 +1,32 @@
 {
-    "##": "Generated for Tessera's GitHub releases. The versionless asset names in the release are the stable link: /releases/latest/download/Tessera_x64-setup.exe always answers with the newest build, and its .sha256 file is the hash.",
+    "##": "Generated for Tessera's GitHub releases. The installer is a Tauri NSIS package, so Scoop extracts it instead of running it.",
     "version": "0.1.1",
-    "description": "One search bar for everything your PC can't search — images, screenshots, PDFs, and documents — offline, free, and open source.",
-    "homepage": "https://github.com/rishabhx29/tessera",
+    "description": "Searches images, screenshots, PDFs and documents from one bar. Offline, free and open source.",
+    "homepage": "https://tesseraweb.vercel.app",
     "license": "MIT",
     "notes": [
-        "The first launch downloads the search models once (about 260 MB), checksum-pinned; after that Tessera never touches the network.",
-        "Scoop installs the app but not the autostart entry — enable 'Start Tessera when I sign in' in Settings."
+        "The first launch downloads the search models once (about 260 MB); after that Tessera never touches the network.",
+        "Scoop installs the app but not the autostart entry. Enable 'Start Tessera when I sign in' in Settings."
     ],
-    "url": "https://github.com/rishabhx29/tessera/releases/latest/download/Tessera_x64-setup.exe",
-    "hash": "https://github.com/rishabhx29/tessera/releases/latest/download/Tessera_x64-setup.exe.sha256",
-    "innosetup": false,
-    "installer": {
-        "script": [
-            "Start-Process \"$dir\\$fname\" /S -Wait",
-            "Remove-Item \"$dir\\$fname\""
-        ]
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/rishabhx29/tessera/releases/download/v0.1.1/Tessera_0.1.1_x64-setup.exe#/dl.7z",
+            "hash": "c7ffa580dc609ad44a5e07e5ef08a5e4daad01646e2fbe77d55082c0e17efad6"
+        }
     },
-    "bin": "Tessera.exe",
-    "shortcuts": [["Tessera.exe", "Tessera"]],
+    "post_install": "Remove-Item \"$dir\\`$PLUGINSDIR\", \"$dir\\uninstall.exe\" -Force -Recurse -ErrorAction Ignore",
+    "shortcuts": [
+        [
+            "tessera-app.exe",
+            "Tessera"
+        ]
+    ],
     "checkver": "github",
     "autoupdate": {
-        "url": "https://github.com/rishabhx29/tessera/releases/download/v$version/Tessera_x64-setup.exe",
-        "hash": {
-            "url": "https://github.com/rishabhx29/tessera/releases/download/v$version/Tessera_x64-setup.exe.sha256",
-            "regex": "^([a-fA-F0-9]{64})"
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/rishabhx29/tessera/releases/download/v$version/Tessera_$version_x64-setup.exe#/dl.7z"
+            }
         }
     }
 }
