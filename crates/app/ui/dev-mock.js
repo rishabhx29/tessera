@@ -534,13 +534,13 @@
     switch (file.art) {
       case "page":
       case "receipt":
-        paintPage(ctx, w, h, file, dark);
+        paintPage(ctx, w, h, file);
         break;
       case "samurai":
         paintSamurai(ctx, w, h, dark, h);
         break;
       case "bridge":
-        paintBridge(ctx, w, h, mid, light, dark, h);
+        paintBridge(ctx, w, h, mid, light, dark);
         break;
       case "garden":
         paintGarden(ctx, w, h, dark, mid, light, h);
